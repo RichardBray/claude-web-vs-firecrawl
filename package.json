@@ -4,7 +4,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "claude-web": "bun run src/claude-web.ts"
+    "claude-web": "bun run src/claude-web.ts",
+    "firecrawl": "bun run src/firecrawl.ts"
   },
   "devDependencies": {
     "@types/bun": "latest"
@@ -13,6 +14,8 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "^0.2.123"
+    "@anthropic-ai/claude-agent-sdk": "^0.2.123",
+    "@mendable/firecrawl-js": "^4.20.1",
+    "zod": "^4.4.1"
   }
 }
