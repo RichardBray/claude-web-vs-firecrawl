@@ -1,13 +1,12 @@
 // Claude Agent SDK demo using built-in WebSearch + WebFetch.
 //
-// Same agent as branch 00, but here we walk every streamed message
-// so you can see what the agent is doing under the hood.
+// Walks every streamed message so you can see what the agent is doing:
+// init info, tool calls, tool results, and the final answer.
 //
 // Run: bun run claude-web
-// Run with full tool logs: VERBOSE=1 bun run claude-web
 
 import { query } from "@anthropic-ai/claude-agent-sdk";
-import { MODEL, USER_PROMPT, VERBOSE, header, truncate } from "./shared.ts";
+import { MODEL, USER_PROMPT, header, truncate } from "./shared.ts";
 
 header("Claude Agent SDK · built-in WebSearch + WebFetch");
 
@@ -15,7 +14,18 @@ const q = query({
   prompt: USER_PROMPT,
   options: {
     model: MODEL,
+    // Don't inherit the user's Claude Code config (project CLAUDE.md,
+    // user settings, etc.) so the demo runs the same on every machine.
+    settingSources: [],
+    // Hide every tool except the two web tools, so the agent has only
+    // one path to the answer. `disallowedTools` removes them entirely
+    // from the model's context.
     allowedTools: ["WebSearch", "WebFetch"],
+    disallowedTools: [
+      "Bash", "Read", "Write", "Edit", "Glob", "Grep",
+      "Task", "TodoWrite", "Skill", "ToolSearch", "NotebookEdit",
+      "AskUserQuestion", "EnterPlanMode", "ExitPlanMode",
+    ],
     permissionMode: "bypassPermissions",
     maxTurns: 10,
   },
@@ -29,8 +39,11 @@ const q = query({
 for await (const msg of q) {
   switch (msg.type) {
     case "system":
-      if (msg.subtype === "init" && VERBOSE) {
-        console.log(`[init] tools available: ${msg.tools.join(", ")}`);
+      if (msg.subtype === "init") {
+        // Only print the web tools the agent will actually use.
+        const web = msg.tools.filter((t) => t === "WebSearch" || t === "WebFetch");
+        console.log(`[init] model: ${msg.model}`);
+        console.log(`[init] web tools: ${web.join(", ")}`);
       }
       break;
 
@@ -38,14 +51,13 @@ for await (const msg of q) {
       for (const block of msg.message.content) {
         if (block.type === "text" && block.text.trim()) {
           console.log(`\n[assistant]\n${block.text}`);
-        } else if (block.type === "tool_use" && VERBOSE) {
+        } else if (block.type === "tool_use") {
           console.log(`\n[tool_use] ${block.name} ${JSON.stringify(block.input)}`);
         }
       }
       break;
 
     case "user":
-      if (!VERBOSE) break;
       const content = msg.message.content;
       if (typeof content === "string") break;
       for (const block of content) {

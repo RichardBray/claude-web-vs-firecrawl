@@ -7,7 +7,7 @@ Built across branches so each step is easy to follow:
 | Branch | What's in it |
 |---|---|
 | `demo/00-minimal` | Simplest Agent SDK call — built-in `WebSearch` / `WebFetch`, prints the answer |
-| `demo/01-native-web` | Same, but also logs every tool call + tool result |
+| `demo/01-native-web` | Same, but logs every tool call + tool result so you can watch the agent work |
 | `demo/02-firecrawl` | Adds a Firecrawl version + side-by-side runner |
 | `demo/03-advanced` | Structured extraction, multi-page crawl, comparison metrics |
 
