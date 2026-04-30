@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "claude-web": "bun run src/claude-web.ts",
-    "firecrawl": "bun run src/firecrawl.ts"
+    "firecrawl": "bun run src/firecrawl.ts",
+    "firecrawl-extract": "bun run src/firecrawl-extract.ts"
   },
   "devDependencies": {
     "@types/bun": "latest"

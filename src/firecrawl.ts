@@ -34,7 +34,7 @@ const firecrawlServer = createSdkMcpServer({
       "Scrape a single URL and return clean markdown. Handles JavaScript-rendered pages.",
       { url: z.url().describe("The URL to scrape") },
       async ({ url }) => {
-        const doc = await firecrawl.scrape(url, { formats: ["markdown"] });
+        const doc = await firecrawl.scrape(url, { formats: ["summary"] });
         return {
           content: [{ type: "text", text: doc.markdown ?? "(no markdown)" }],
         };
