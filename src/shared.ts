@@ -12,11 +12,3 @@ and 3 key included features. Only output the table.
 // Pin the model in one place so swaps are easy.
 export const MODEL = "claude-sonnet-4-6";
 
-export function truncate(s: string, n = 400): string {
-  return s.length <= n ? s : s.slice(0, n) + `\n… [+${s.length - n} more chars]`;
-}
-
-export function header(title: string): void {
-  const bar = "─".repeat(60);
-  console.log(`\n${bar}\n  ${title}\n${bar}`);
-}

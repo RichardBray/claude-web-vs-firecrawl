@@ -6,9 +6,7 @@
 // Run: bun run claude-web
 
 import { query } from "@anthropic-ai/claude-agent-sdk";
-import { MODEL, USER_PROMPT, header, truncate } from "./shared.ts";
-
-header("Claude Agent SDK · built-in WebSearch + WebFetch");
+import { MODEL, USER_PROMPT } from "./shared.ts";
 
 const q = query({
   prompt: USER_PROMPT,
@@ -21,11 +19,6 @@ const q = query({
     // one path to the answer. `disallowedTools` removes them entirely
     // from the model's context.
     allowedTools: ["WebSearch", "WebFetch"],
-    disallowedTools: [
-      "Bash", "Read", "Write", "Edit", "Glob", "Grep",
-      "Task", "TodoWrite", "Skill", "ToolSearch", "NotebookEdit",
-      "AskUserQuestion", "EnterPlanMode", "ExitPlanMode",
-    ],
     permissionMode: "bypassPermissions",
     maxTurns: 10,
   },
@@ -43,7 +36,7 @@ for await (const msg of q) {
         // Only print the web tools the agent will actually use.
         const web = msg.tools.filter((t) => t === "WebSearch" || t === "WebFetch");
         console.log(`[init] model: ${msg.model}`);
-        console.log(`[init] web tools: ${web.join(", ")}`);
+        console.log(web);
       }
       break;
 
@@ -66,13 +59,13 @@ for await (const msg of q) {
             typeof block.content === "string"
               ? block.content
               : JSON.stringify(block.content, null, 2);
-          console.log(`\n[tool_result]\n${truncate(text)}`);
+          console.log(`\n[tool_result]\n${text}`);
         }
       }
       break;
 
     case "result":
-      header("Run summary");
+      console.log('\nRESULTS:')
       console.log(`status:   ${msg.subtype}`);
       console.log(`duration: ${msg.duration_ms} ms`);
       console.log(`turns:    ${msg.num_turns}`);
