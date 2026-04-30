@@ -1,33 +1,72 @@
-// Simplest possible Claude Agent SDK web demo.
+// Claude Agent SDK demo using built-in WebSearch + WebFetch.
 //
-// The agent has access to Claude's built-in WebSearch + WebFetch tools,
-// figures out how to answer the prompt on its own, and prints the answer.
+// Same agent as branch 00, but here we walk every streamed message
+// so you can see what the agent is doing under the hood.
 //
 // Run: bun run claude-web
+// Run with full tool logs: VERBOSE=1 bun run claude-web
 
 import { query } from "@anthropic-ai/claude-agent-sdk";
+import { MODEL, USER_PROMPT, VERBOSE, header, truncate } from "./shared.ts";
 
-const TARGET_URL = "https://vercel.com/pricing";
-
-const PROMPT = `
-Go to ${TARGET_URL} and extract the pricing tiers.
-Return a markdown table with: plan name, monthly price (USD),
-and 3 key included features. Only output the table.
-`.trim();
+header("Claude Agent SDK · built-in WebSearch + WebFetch");
 
 const q = query({
-  prompt: PROMPT,
+  prompt: USER_PROMPT,
   options: {
-    model: "claude-sonnet-4-6",
+    model: MODEL,
     allowedTools: ["WebSearch", "WebFetch"],
     permissionMode: "bypassPermissions",
+    maxTurns: 10,
   },
 });
 
+// Each yielded message is one of:
+//   system    — init info (tools available, model, etc.)
+//   assistant — model output: text and/or tool_use blocks
+//   user      — tool_result blocks (what a tool returned)
+//   result    — final summary with cost, duration, output
 for await (const msg of q) {
-  // We only care about the final answer here.
-  // (Branch 01 shows how to inspect every tool call along the way.)
-  if (msg.type === "result" && msg.subtype === "success") {
-    console.log(msg.result);
+  switch (msg.type) {
+    case "system":
+      if (msg.subtype === "init" && VERBOSE) {
+        console.log(`[init] tools available: ${msg.tools.join(", ")}`);
+      }
+      break;
+
+    case "assistant":
+      for (const block of msg.message.content) {
+        if (block.type === "text" && block.text.trim()) {
+          console.log(`\n[assistant]\n${block.text}`);
+        } else if (block.type === "tool_use" && VERBOSE) {
+          console.log(`\n[tool_use] ${block.name} ${JSON.stringify(block.input)}`);
+        }
+      }
+      break;
+
+    case "user":
+      if (!VERBOSE) break;
+      const content = msg.message.content;
+      if (typeof content === "string") break;
+      for (const block of content) {
+        if (block.type === "tool_result") {
+          const text =
+            typeof block.content === "string"
+              ? block.content
+              : JSON.stringify(block.content, null, 2);
+          console.log(`\n[tool_result]\n${truncate(text)}`);
+        }
+      }
+      break;
+
+    case "result":
+      header("Run summary");
+      console.log(`status:   ${msg.subtype}`);
+      console.log(`duration: ${msg.duration_ms} ms`);
+      console.log(`turns:    ${msg.num_turns}`);
+      if ("total_cost_usd" in msg) {
+        console.log(`cost:     $${msg.total_cost_usd.toFixed(4)}`);
+      }
+      break;
   }
 }
