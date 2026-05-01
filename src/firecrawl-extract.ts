@@ -56,11 +56,10 @@ const firecrawlServer = createSdkMcpServer({
         const doc = await firecrawl.scrape(url, {
           formats: [{ type: "json", schema: PricingSchema }],
         });
-        return {
-          content: [
-            { type: "text", text: JSON.stringify(doc.json, null, 2) },
-          ],
-        };
+        const text = doc.json
+          ? JSON.stringify(doc.json, null, 2)
+          : `Firecrawl returned no structured data for ${url}. The page may not match the schema.`;
+        return { content: [{ type: "text", text }] };
       },
     ),
   ],

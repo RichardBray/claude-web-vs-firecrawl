@@ -36,7 +36,7 @@ const firecrawlServer = createSdkMcpServer({
       async ({ url }) => {
         const doc = await firecrawl.scrape(url, { formats: ["summary"] });
         return {
-          content: [{ type: "text", text: doc.markdown ?? "(no markdown)" }],
+          content: [{ type: "text", text: doc.summary ?? "(wrong format)" }],
         };
       },
     ),
